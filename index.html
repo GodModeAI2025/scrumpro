@@ -19,7 +19,7 @@
   <style>
 /* Shared responsive controls · narrow screens favour thumb targets, wide screens a toolbar. */
 :root{color-scheme:light;--bg-grouped:#f2f4f7;--paper:#fff;--label:#191d28;--label-2:#525b6a;--subtle:#edf0f5;--stroke:#dbe0e7;--outline:#7b8493;--accent:#1559aa;--wash:#e5efff;--accent-label:#fff;--danger:#a41b37;--danger-wash:#ffe7eb;--success:#076447;--success-wash:#d9f6ec;--shadow:0 12px 40px #18244310,0 1px 3px #17244309;--max:1380px;--pad:clamp(1rem,3vw,2.4rem);--curve:cubic-bezier(.2,.8,.2,1);--round:1.3rem;--safe-bottom:env(safe-area-inset-bottom,0px);font:100%/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-kerning:normal;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-@media(prefers-color-scheme:dark){
+@media screen and (prefers-color-scheme:dark){
  :root{color-scheme:dark;--bg-grouped:#101115;--paper:#1e2128;--label:#f3f5fa;--label-2:#b8c0cf;--subtle:#282c36;--stroke:#3a404e;--outline:#777f92;--accent:#9dc6ff;--wash:#253757;--accent-label:#0b1c34;--danger:#ffacb9;--danger-wash:#4c1d2b;--success:#87e8cd;--success-wash:#10392e;--shadow:0 12px 40px #0001}
 }
 *{box-sizing:border-box;min-width:0}
@@ -156,7 +156,7 @@ dialog::backdrop{background:#12192776;backdrop-filter:blur(4px)}
  --label:#1c2a2a;--label-2:#546568;--paper:#fff;--bg-grouped:#fafbfc;--accent:#0a6353;--accent-label:#fff;--wash:#dbf2ed;--stroke:#dde4e3;--outline:#7a8a8b;--subtle:#eef2f3;--shadow:0 2px 3px #1f353509,0 1px 1px #112c2e07;--round:1.04rem;--max:1950px;--pad:clamp(1rem,1.9vw,2.1rem);--rail:15.5rem;
  --blue-bg:#e2eeff;--blue:#195199;--indigo-bg:#e9eaff;--indigo:#43419a;--peach-bg:#ffeadc;--peach:#8c390e;--mint-bg:#d8f3e7;--mint:#136245;--rose-bg:#ffe4eb;--rose:#982744;--amber-bg:#fff0c7;--amber:#704907;--violet-bg:#f0e5ff;--violet:#663394;--stone-bg:#e7edef;--stone:#48595c;--gutter:clamp(1rem,2vw,2.2rem)
 }
-@media(prefers-color-scheme:dark){
+@media screen and (prefers-color-scheme:dark){
  :root{--label:#f2f6f7;--label-2:#b6c4ca;--paper:#1c2528;--bg-grouped:#12191b;--stroke:#364044;--outline:#809497;--subtle:#243034;--wash:#163e37;--accent:#92e5cc;--accent-label:#0d2821;--shadow:0 2px 6px #0001;
  --blue-bg:#213852;--blue:#aaccff;--indigo-bg:#303253;--indigo:#c2c1ff;--peach-bg:#4c3021;--peach:#ffc49c;--mint-bg:#183d31;--mint:#9ae6c5;--rose-bg:#4f2434;--rose:#ffb4c6;--amber-bg:#473817;--amber:#ffdb8d;--violet-bg:#3e2d54;--violet:#dfbaff;--stone-bg:#303d40;--stone:#d3dfe2}
 }
@@ -438,6 +438,43 @@ progress::-webkit-progress-value{background:var(--accent);border-radius:5px}
 .cloudFrame{display:block;width:100%;height:clamp(16rem,54dvh,52rem);border:1px solid var(--line);border-radius:12px;background:white}
 .cloudLink{max-width:100%;padding:.4rem}
 .cloudLink a{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+.printReport{display:none}
+@page{margin:14mm 13mm 16mm}
+@media print{
+ :root{font-size:10.5pt;color-scheme:light}
+ #dismissBanner,#initial,#offlineBanner,#work:has(.reportPage) #head{display:none!important}
+ #work:has(.reportPage){display:block;overflow:visible}
+ .reportPage,.reportPage .printReport,.reportPage .visual{display:block}
+ .reportPage{color:var(--label);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .reportPage .rowItem,.reportPage details:not([open]){display:none}
+ .reportPage .panel,.reportPage .tiles{margin:0 0 5mm}
+ .reportPage .tiles{grid-template-columns:repeat(4,1fr);gap:2.5mm;break-inside:avoid}
+ .reportPage .spark{border-radius:3mm;padding:3mm;gap:1mm}
+ .reportPage .spark b{font-size:1.55rem}
+ .reportPage .spark span{font-size:.92rem}
+ .reportPage .panel{border:0;border-top:1px solid var(--stroke);border-radius:0;padding:4mm 0 0;gap:2mm}
+ .reportPage .panel h2,.reportPage .panel h2+p{break-after:avoid}
+ .reportPage .panel h2{font-size:1.2rem}
+ .reportPage .panel .chartWrap{break-inside:avoid}
+ .reportPage .chartWrap text{font-size:14px}
+ .reportPage .tableWrap{overflow:visible;width:100%}
+ .reportPage table{width:100%;border-collapse:collapse;line-height:1.34}
+ .reportPage th,.reportPage td{font-size:.9rem;overflow-wrap:anywhere;white-space:normal;padding:.5rem;text-align:left;vertical-align:top}
+ .reportPage thead{display:table-header-group}
+ .reportPage tr{break-inside:avoid}
+ .reportPage .itemReport{break-inside:auto}
+ .reportPage .itemReport h2{margin-bottom:2mm}
+ .reportPage .itemReport table{table-layout:fixed}
+ .reportPage .itemReport th:first-child{width:31%}
+ .reportPage .itemReport th:nth-child(2){width:14%}
+ .reportPage .itemReport th:nth-child(3){width:17%}
+ .reportPage .itemReport th:nth-child(4){width:16%}
+ .reportPage header{margin-bottom:5mm;break-after:avoid}
+ .reportPage header .line{color:var(--accent);border-bottom:2px solid currentColor;padding-bottom:2mm;font-size:.95rem}
+ .reportPage header h1{font-size:1.8rem;margin:4mm 0 1.5mm;overflow-wrap:anywhere}
+ .reportPage header p{color:var(--label-2);overflow-wrap:anywhere}
+}
   </style>
 </head>
 <body>
@@ -3890,7 +3927,8 @@ function daysOff(start,end,m=P.meta){
   }
   return days;
 }
-const sprintSpan=s=>fmtDay(s.start)+" – "+fmtDay(s.end,true);
+const sprintSpan=s=>s.start===s.end?fmtDay(s.end,true):fmtDay(s.start,s.start.slice(0,4)!==s.end.slice(0,4))+" – "+fmtDay(s.end,true);
+const workdayLabel=n=>n+(n===1?" Arbeitstag":" Arbeitstage");
 function planLimits(s){
   const count=workdays(s).length,v=forecast(P,s.board),points=D.sprintSummary(P,s.id).points;
   const cap=s.capacity||Math.round(count*v.perDay*10)/10;
@@ -3904,7 +3942,7 @@ function sprintTile(s,extra=false){
   const total=closed?(P.trace.findLast(x=>x.sprint===s.id)?.points??s.startScope):data.points;
   return `<article class="well stack tight" ${!closed&&writeOK()?'data-drop="sprint" data-id="'+s.id+'"':""}>
     <div class="line"><div class="row">${tag(E.states[s.status],active?"mint":closed?"stone":"blue")}<h3>${esc(s.title)}</h3></div>${writeOK()&&!closed?miniButton("changeSprint","Bearbeiten · "+distinguish(P.sprints,s),s.id,"edit"):""}</div>
-    <p class="note">${esc(obj("boards",s.board).title)} · ${sprintSpan(s)} · ${est.count} Arbeitstage</p>
+    <p class="note">${esc(obj("boards",s.board).title)} · ${sprintSpan(s)} · ${workdayLabel(est.count)}</p>
     ${s.goal?"<p>"+esc(s.goal)+"</p>":""}
     ${progress(earned,total,"Erledigte Punkte")}
     <div class="line"><span>${fmtNum(earned)} von ${fmtNum(total)} SP erledigt</span>
@@ -3984,7 +4022,7 @@ function changeSprint(s){
   }
   function update(){
     const n=diffDay(textOf("sprFrom"),textOf("sprTo"))+1-checkValues("dayOff").length;
-    say("planInfo",n+" Arbeitstage · "+fmtNum(+textOf("sprCapacity")||n*forecast().perDay)+" SP");
+    say("planInfo",workdayLabel(n)+" · "+fmtNum(+textOf("sprCapacity")||n*forecast().perDay)+" SP");
   }
   on("daysOff","change",e=>{earlier.set(e.target.value,e.target.checked);update()});
   on("sprFrom","change",draw);on("sprTo","change",draw);on("sprCapacity","input",update);
@@ -4009,7 +4047,7 @@ async function startSprint(s){
   const data=planLimits(s),other=activeSprint(s.board);
   if(other)return toast("Schließe zuerst „"+other.title+"“ ab.");
   if(!data.count)throw Error("Bitte Arbeitstage ergänzen.");
-  if(await askConfirm(s.title+" starten?",fmtNum(data.points)+" SP · "+data.count+" Arbeitstage."+(data.over?" Die Planung übersteigt die Kapazität.":"")+" Der aktuelle Umfang wird für die Auswertung festgehalten.","Starten",false))await commit(patch("sprints",s,{status:"active"}));
+  if(await askConfirm(s.title+" starten?",fmtNum(data.points)+" SP · "+workdayLabel(data.count)+"."+(data.over?" Die Planung übersteigt die Kapazität.":"")+" Der aktuelle Umfang wird für die Auswertung festgehalten.","Starten",false))await commit(patch("sprints",s,{status:"active"}));
 }
 function endSprint(s){
   const rest=D.primary(P).filter(c=>c.sprint===s.id&&!done(c)),data=D.sprintSummary(P,s.id);
@@ -4196,7 +4234,7 @@ function burndown(s){
   const rows=burnRows(s),empty=!P.trace.some(t=>t.sprint===s.id)&&s.status==="closed";
   return `<section class="panel stack">
     <div class="line"><h2>Burndown · ${esc(s.title)}</h2>${tag(E.states[s.status])}</div>
-    <p class="note">${sprintSpan(s)} · ${workdays(s).length} Arbeitstage. Freie Tage reduzieren die Ideallinie nicht. Die Prognose nutzt die erreichten Punkte je Arbeitstag bisheriger Sprints.</p>
+    <p class="note">${sprintSpan(s)} · ${workdayLabel(workdays(s).length)}. Freie Tage reduzieren die Ideallinie nicht. Die Prognose nutzt die erreichten Punkte je Arbeitstag bisheriger Sprints.</p>
     ${empty?'<p>Nur Abschlusswert vorhanden · '+fmtNum(s.velocity)+' SP.</p>':trendPlot(rows,[["ideal","Ideal","stone","5 5"],["scope","Umfang","violet","2 6"],["remaining","Rest","accent"],["forecast","Prognose","amber","9 5"]],"Verlauf bis Sprintende")+
       '<details><summary>Tageswerte</summary>'+tableGrid(["Datum","Umfang","Erledigt","Rest","Ideal","Prognose"],rows.map(r=>[r.date+(r.rest?" · frei":""),...[r.scope,r.earned,r.remaining,r.ideal,r.forecast].map(pointCell)]),"Tageswerte")+'</details>'}
     ${s.status==="closed"?'<p>'+s.actual.length+' abgeschlossen · '+s.carried.length+' übertragen · '+fmtNum(s.velocity)+' SP geliefert.</p>':""}
@@ -4213,15 +4251,25 @@ function reportView(){
   });
   const upcoming=m.remaining===0?"Ziel erreicht":m.predict?m.predict+(m.predict===1?" Sprint":" Sprints"):"Daten fehlen";
   const amount=items.reduce((sum,x)=>sum+x.estimate+D.child(P,x).reduce((a,c)=>a+c.estimate,0),0);
-  return `<div class="stack">
-    <div class="line"><div class="row">
+  const attention=items.filter(c=>!done(c)&&(D.blocked(P,c)||c.due&&c.due<=day()||!c.owners.length));
+  const boardTitle=obj("boards",pickBoard).title;
+  const scope=s?s.title:"Gesamtes Board",release=obj("releases",statRelease)?.title||"Alle Releases";
+  const printRows=attention.map(c=>[keyOf(c)+" · "+c.title,col(c).title,
+    c.owners.map(id=>person(id)).join(", ")||"Offen",fmtDay(c.due,true),
+    [D.blocked(P,c)?(c.blocked?"Blockiert":"Abhängigkeit offen"):"",c.due&&c.due<day()?"Überfällig":c.due===day()?"Heute fällig":"",!c.owners.length?"Ohne Zuweisung":""].filter(Boolean).join(" · ")]);
+  return `<div class="stack reportPage">
+    <header class="printReport"><div class="line"><strong>scrumpro · Auswertung</strong><span>Stand ${esc(dateText(Date.now()))}</span></div>
+      <h1>${esc(P.meta.title)}${P.meta.title!==boardTitle?" · "+esc(boardTitle):""}</h1>
+      <p>${esc(scope)} · ${esc(release)}${$("demoTag").hidden?"":" · Beispiel"}</p>
+    </header>
+    <div class="line no-print"><div class="row">
       ${boardSelect()}${selectField("Zeitraum","statSprint",[["*","Gesamtes Board"],...choices(sprints)],statScope)}
       ${selectField("Lieferung","statRelease",choices(P.releases,"Alle Releases"),statRelease)}</div>
       <div class="row no-print">${action("openPrint","Druck / PDF")}${action("reportCSV","Karten als CSV")}</div></div>
     <div class="tiles">
       ${spark("Abgeschlossen",m.finished+" / "+m.total,"Hauptkarten")}
       ${spark("Erreicht",fmtNum(m.earned)+" SP",fmtNum(m.remaining)+" SP offen")}
-      ${spark("Durchlaufzeit",fmtNum(m.cycle,2)+" Tage","Start bis Fertigstellung")}
+      ${spark("Durchlaufzeit",fmtNum(m.cycle,2)+(fmtNum(m.cycle,2)==="1"?" Tag":" Tage"),"Start bis Fertigstellung")}
       ${spark("Durchsatz",m.throughput,"Fertig in 14 Tagen")}
       ${spark("Blockiert",m.blocked,m.late+" überfällig")}
       ${spark("Prognose",upcoming,"Aus bisheriger Velocity")}
@@ -4230,10 +4278,14 @@ function reportView(){
     </div>
     ${statRelease?'<p class="note">Kennzahlen und Teamtabelle sind auf die Lieferung gefiltert. Diagramme zeigen jeweils ganze Sprints.</p>':""}
     ${s?burndown(s):""}
+    <section class="printReport itemReport panel"><h2>Braucht Aufmerksamkeit</h2>
+      ${attention.length?tableGrid(["Karte","Status","Zuständig","Fällig","Hinweise"],printRows,"Aufmerksamkeit"):
+        "<p>Keine blockierten, unbesetzten oder fälligen Karten.</p>"}
+    </section>
     <div class="visual"><section class="panel stack"><h2>Arbeit je Spalte</h2>
       ${columnList().map(t=>{
         const count=items.filter(c=>c.col===t.id).length;
-        return '<div class="stack tight"><div class="line">'+tag(t.title,t.tone)+'<b>'+count+(t.wip?" / "+t.wip+" Plätze":"")+'</b></div>'+progress(count,t.wip||items.length,t.title)+'</div>';
+        return '<div class="stack tight"><div class="line">'+tag(t.title,t.tone)+'<b>'+count+(t.wip?" / "+t.wip+(t.wip===1?" Platz":" Plätze"):"")+'</b></div>'+progress(count,t.wip||items.length,t.title)+'</div>';
       }).join("")}</section>
     <section class="panel stack"><h2>Velocity</h2><p>Ø ${fmtNum(v.velocity)} SP je abgeschlossenem Sprint</p>
       ${closed.length>1?trendPlot(closed.map((s,i)=>({date:"Nr. "+(i+1),sp:s.velocity,scope:s.startScope||null})),[["scope","Start","stone","6 5"],["sp","Geliefert","accent"]],"Sprintvergleich"):""}
@@ -4245,8 +4297,9 @@ function reportView(){
     </section>
     ${P.meta.trackHours?`<section class="panel stack"><div class="line"><h2>Zeiten</h2>${action("timesCSV","Zeiten als CSV")}</div>
       ${times.length?tableGrid(["Datum","Person","Karte","Stunden","Notiz"],times.map(t=>[t.day,person(t.owner),keyOf(getItem(t.item)),fmtNum(t.minutes/60,2),t.text]),"Buchungen"):"<p>Noch keine Zeiten erfasst.</p>"}</section>`:""}
-    <section class="panel stack tight"><h2>Braucht Aufmerksamkeit</h2>
-    ${items.filter(c=>!done(c)&&(D.blocked(P,c)||c.due&&c.due<=day()||!c.owners.length)).map(c=>itemLine(c)).join("")||"<p>Keine blockierten, unbesetzten oder fälligen Karten.</p>"}</section></div>`;
+    <section class="panel stack tight no-print"><h2>Braucht Aufmerksamkeit</h2>
+    ${attention.length?attention.map(c=>itemLine(c)).join(""):
+      "<p>Keine blockierten, unbesetzten oder fälligen Karten.</p>"}</section></div>`;
 }
 function finishCharts(){
   for(const node of $$(".chartWrap,.tableWrap",$("workspace")))node.onkeydown=e=>{

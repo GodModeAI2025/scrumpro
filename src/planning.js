@@ -18,7 +18,8 @@ function daysOff(start,end,m=P.meta){
   }
   return days;
 }
-const sprintSpan=s=>fmtDay(s.start)+" – "+fmtDay(s.end,true);
+const sprintSpan=s=>s.start===s.end?fmtDay(s.end,true):fmtDay(s.start,s.start.slice(0,4)!==s.end.slice(0,4))+" – "+fmtDay(s.end,true);
+const workdayLabel=n=>n+(n===1?" Arbeitstag":" Arbeitstage");
 function planLimits(s){
   const count=workdays(s).length,v=forecast(P,s.board),points=D.sprintSummary(P,s.id).points;
   const cap=s.capacity||Math.round(count*v.perDay*10)/10;
@@ -32,7 +33,7 @@ function sprintTile(s,extra=false){
   const total=closed?(P.trace.findLast(x=>x.sprint===s.id)?.points??s.startScope):data.points;
   return `<article class="well stack tight" ${!closed&&writeOK()?'data-drop="sprint" data-id="'+s.id+'"':""}>
     <div class="line"><div class="row">${tag(E.states[s.status],active?"mint":closed?"stone":"blue")}<h3>${esc(s.title)}</h3></div>${writeOK()&&!closed?miniButton("changeSprint","Bearbeiten · "+distinguish(P.sprints,s),s.id,"edit"):""}</div>
-    <p class="note">${esc(obj("boards",s.board).title)} · ${sprintSpan(s)} · ${est.count} Arbeitstage</p>
+    <p class="note">${esc(obj("boards",s.board).title)} · ${sprintSpan(s)} · ${workdayLabel(est.count)}</p>
     ${s.goal?"<p>"+esc(s.goal)+"</p>":""}
     ${progress(earned,total,"Erledigte Punkte")}
     <div class="line"><span>${fmtNum(earned)} von ${fmtNum(total)} SP erledigt</span>
@@ -112,7 +113,7 @@ function changeSprint(s){
   }
   function update(){
     const n=diffDay(textOf("sprFrom"),textOf("sprTo"))+1-checkValues("dayOff").length;
-    say("planInfo",n+" Arbeitstage · "+fmtNum(+textOf("sprCapacity")||n*forecast().perDay)+" SP");
+    say("planInfo",workdayLabel(n)+" · "+fmtNum(+textOf("sprCapacity")||n*forecast().perDay)+" SP");
   }
   on("daysOff","change",e=>{earlier.set(e.target.value,e.target.checked);update()});
   on("sprFrom","change",draw);on("sprTo","change",draw);on("sprCapacity","input",update);
@@ -137,7 +138,7 @@ async function startSprint(s){
   const data=planLimits(s),other=activeSprint(s.board);
   if(other)return toast("Schließe zuerst „"+other.title+"“ ab.");
   if(!data.count)throw Error("Bitte Arbeitstage ergänzen.");
-  if(await askConfirm(s.title+" starten?",fmtNum(data.points)+" SP · "+data.count+" Arbeitstage."+(data.over?" Die Planung übersteigt die Kapazität.":"")+" Der aktuelle Umfang wird für die Auswertung festgehalten.","Starten",false))await commit(patch("sprints",s,{status:"active"}));
+  if(await askConfirm(s.title+" starten?",fmtNum(data.points)+" SP · "+workdayLabel(data.count)+"."+(data.over?" Die Planung übersteigt die Kapazität.":"")+" Der aktuelle Umfang wird für die Auswertung festgehalten.","Starten",false))await commit(patch("sprints",s,{status:"active"}));
 }
 function endSprint(s){
   const rest=D.primary(P).filter(c=>c.sprint===s.id&&!done(c)),data=D.sprintSummary(P,s.id);

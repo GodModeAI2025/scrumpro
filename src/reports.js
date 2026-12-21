@@ -54,7 +54,7 @@ function burndown(s){
   const rows=burnRows(s),empty=!P.trace.some(t=>t.sprint===s.id)&&s.status==="closed";
   return `<section class="panel stack">
     <div class="line"><h2>Burndown · ${esc(s.title)}</h2>${tag(E.states[s.status])}</div>
-    <p class="note">${sprintSpan(s)} · ${workdays(s).length} Arbeitstage. Freie Tage reduzieren die Ideallinie nicht. Die Prognose nutzt die erreichten Punkte je Arbeitstag bisheriger Sprints.</p>
+    <p class="note">${sprintSpan(s)} · ${workdayLabel(workdays(s).length)}. Freie Tage reduzieren die Ideallinie nicht. Die Prognose nutzt die erreichten Punkte je Arbeitstag bisheriger Sprints.</p>
     ${empty?'<p>Nur Abschlusswert vorhanden · '+fmtNum(s.velocity)+' SP.</p>':trendPlot(rows,[["ideal","Ideal","stone","5 5"],["scope","Umfang","violet","2 6"],["remaining","Rest","accent"],["forecast","Prognose","amber","9 5"]],"Verlauf bis Sprintende")+
       '<details><summary>Tageswerte</summary>'+tableGrid(["Datum","Umfang","Erledigt","Rest","Ideal","Prognose"],rows.map(r=>[r.date+(r.rest?" · frei":""),...[r.scope,r.earned,r.remaining,r.ideal,r.forecast].map(pointCell)]),"Tageswerte")+'</details>'}
     ${s.status==="closed"?'<p>'+s.actual.length+' abgeschlossen · '+s.carried.length+' übertragen · '+fmtNum(s.velocity)+' SP geliefert.</p>':""}
@@ -71,15 +71,25 @@ function reportView(){
   });
   const upcoming=m.remaining===0?"Ziel erreicht":m.predict?m.predict+(m.predict===1?" Sprint":" Sprints"):"Daten fehlen";
   const amount=items.reduce((sum,x)=>sum+x.estimate+D.child(P,x).reduce((a,c)=>a+c.estimate,0),0);
-  return `<div class="stack">
-    <div class="line"><div class="row">
+  const attention=items.filter(c=>!done(c)&&(D.blocked(P,c)||c.due&&c.due<=day()||!c.owners.length));
+  const boardTitle=obj("boards",pickBoard).title;
+  const scope=s?s.title:"Gesamtes Board",release=obj("releases",statRelease)?.title||"Alle Releases";
+  const printRows=attention.map(c=>[keyOf(c)+" · "+c.title,col(c).title,
+    c.owners.map(id=>person(id)).join(", ")||"Offen",fmtDay(c.due,true),
+    [D.blocked(P,c)?(c.blocked?"Blockiert":"Abhängigkeit offen"):"",c.due&&c.due<day()?"Überfällig":c.due===day()?"Heute fällig":"",!c.owners.length?"Ohne Zuweisung":""].filter(Boolean).join(" · ")]);
+  return `<div class="stack reportPage">
+    <header class="printReport"><div class="line"><strong>scrumpro · Auswertung</strong><span>Stand ${esc(dateText(Date.now()))}</span></div>
+      <h1>${esc(P.meta.title)}${P.meta.title!==boardTitle?" · "+esc(boardTitle):""}</h1>
+      <p>${esc(scope)} · ${esc(release)}${$("demoTag").hidden?"":" · Beispiel"}</p>
+    </header>
+    <div class="line no-print"><div class="row">
       ${boardSelect()}${selectField("Zeitraum","statSprint",[["*","Gesamtes Board"],...choices(sprints)],statScope)}
       ${selectField("Lieferung","statRelease",choices(P.releases,"Alle Releases"),statRelease)}</div>
       <div class="row no-print">${action("openPrint","Druck / PDF")}${action("reportCSV","Karten als CSV")}</div></div>
     <div class="tiles">
       ${spark("Abgeschlossen",m.finished+" / "+m.total,"Hauptkarten")}
       ${spark("Erreicht",fmtNum(m.earned)+" SP",fmtNum(m.remaining)+" SP offen")}
-      ${spark("Durchlaufzeit",fmtNum(m.cycle,2)+" Tage","Start bis Fertigstellung")}
+      ${spark("Durchlaufzeit",fmtNum(m.cycle,2)+(fmtNum(m.cycle,2)==="1"?" Tag":" Tage"),"Start bis Fertigstellung")}
       ${spark("Durchsatz",m.throughput,"Fertig in 14 Tagen")}
       ${spark("Blockiert",m.blocked,m.late+" überfällig")}
       ${spark("Prognose",upcoming,"Aus bisheriger Velocity")}
@@ -88,10 +98,14 @@ function reportView(){
     </div>
     ${statRelease?'<p class="note">Kennzahlen und Teamtabelle sind auf die Lieferung gefiltert. Diagramme zeigen jeweils ganze Sprints.</p>':""}
     ${s?burndown(s):""}
+    <section class="printReport itemReport panel"><h2>Braucht Aufmerksamkeit</h2>
+      ${attention.length?tableGrid(["Karte","Status","Zuständig","Fällig","Hinweise"],printRows,"Aufmerksamkeit"):
+        "<p>Keine blockierten, unbesetzten oder fälligen Karten.</p>"}
+    </section>
     <div class="visual"><section class="panel stack"><h2>Arbeit je Spalte</h2>
       ${columnList().map(t=>{
         const count=items.filter(c=>c.col===t.id).length;
-        return '<div class="stack tight"><div class="line">'+tag(t.title,t.tone)+'<b>'+count+(t.wip?" / "+t.wip+" Plätze":"")+'</b></div>'+progress(count,t.wip||items.length,t.title)+'</div>';
+        return '<div class="stack tight"><div class="line">'+tag(t.title,t.tone)+'<b>'+count+(t.wip?" / "+t.wip+(t.wip===1?" Platz":" Plätze"):"")+'</b></div>'+progress(count,t.wip||items.length,t.title)+'</div>';
       }).join("")}</section>
     <section class="panel stack"><h2>Velocity</h2><p>Ø ${fmtNum(v.velocity)} SP je abgeschlossenem Sprint</p>
       ${closed.length>1?trendPlot(closed.map((s,i)=>({date:"Nr. "+(i+1),sp:s.velocity,scope:s.startScope||null})),[["scope","Start","stone","6 5"],["sp","Geliefert","accent"]],"Sprintvergleich"):""}
@@ -103,8 +117,9 @@ function reportView(){
     </section>
     ${P.meta.trackHours?`<section class="panel stack"><div class="line"><h2>Zeiten</h2>${action("timesCSV","Zeiten als CSV")}</div>
       ${times.length?tableGrid(["Datum","Person","Karte","Stunden","Notiz"],times.map(t=>[t.day,person(t.owner),keyOf(getItem(t.item)),fmtNum(t.minutes/60,2),t.text]),"Buchungen"):"<p>Noch keine Zeiten erfasst.</p>"}</section>`:""}
-    <section class="panel stack tight"><h2>Braucht Aufmerksamkeit</h2>
-    ${items.filter(c=>!done(c)&&(D.blocked(P,c)||c.due&&c.due<=day()||!c.owners.length)).map(c=>itemLine(c)).join("")||"<p>Keine blockierten, unbesetzten oder fälligen Karten.</p>"}</section></div>`;
+    <section class="panel stack tight no-print"><h2>Braucht Aufmerksamkeit</h2>
+    ${attention.length?attention.map(c=>itemLine(c)).join(""):
+      "<p>Keine blockierten, unbesetzten oder fälligen Karten.</p>"}</section></div>`;
 }
 function finishCharts(){
   for(const node of $$(".chartWrap,.tableWrap",$("workspace")))node.onkeydown=e=>{
