@@ -1,6 +1,6 @@
 # scrumpro prüfen
 
-Die beschriebenen Prüfungen betreffen die Browserfassung vom 21. Dezember 2026. SHA-256 der HTML-Datei ist `fecdfa47bc880834a5a211d45ad56a21d3a2b41d74f109deb475da8d849f7ca3`. Die Dienstprüfungen benötigen zusätzlich den Quellstand aus demselben Commit.
+Die beschriebenen Prüfungen betreffen die Browserfassung vom 21. Dezember 2026. SHA-256 der HTML-Datei ist `63054b93774b337e4517fa43ec5656ae40d4d615a87c057cd016a8e408eec194`. Die Dienstprüfungen benötigen zusätzlich den Quellstand aus demselben Commit.
 
 ## Start
 
@@ -17,6 +17,8 @@ node tests/browser.cjs --axe
 node tests/board.cjs --mobile --webkit --file
 node tests/entwuerfe.cjs --crash
 node tests/inventar.cjs --tablet --file
+node tests/ausdruck.cjs
+node tests/ausdruck.cjs --mobile --webkit --file
 node tests/webdienst.cjs --webkit
 ```
 
@@ -33,6 +35,7 @@ Playwright öffnet isolierte Profile. Standard ist Chromium mit einer lokalen An
 | `browser.cjs` und `bedienung.cjs` | Leeres Projekt, Karten, Markdown, Unteraufgaben, Kanten, Zeiten, Kopien, Archiv, Suche und Befehle. Gespeicherte Werte, Fehler, Rücknahme und echte Downloads. |
 | `board.cjs` und `planung.cjs` | Eigene Spalten, Begrenzung der laufenden Arbeit, Sortierungen, Verschieben per Drag-and-drop und ohne Maus, Kapazität, freie Tage, Sprintbeginn, Abschluss mit Übertrag und Kalenderdatei |
 | `berichte.cjs` | Abstimmung und Rücknahme, Maßnahmen, Regeln, Statusberichte, Diagramme, CSV, Markdown und A4-Ausgabe in Chromium |
+| `ausdruck.cjs` | Gesamtbericht, Sprint und Release, Ein-Tages-Sprint und Wechsel zum Gesamtbestand nach einem Import mit 60 Titeln. Auswertung der tatsächlich gedruckten PDF-Seiten mit PDF.js in Chromium, einschließlich aller erwarteten Kartenkennungen und Titel. WebKit prüft das Drucklayout im Browser. |
 | `verwaltung.cjs` | Vorlagen, Arbeitsbereiche, Mitglieder, Markierungen, Favoriten, Import, Archiv, persönliche Erinnerungen und Rücknahme |
 | `parallel.cjs` und `kommentare.cjs` | Gleichzeitige Eingaben in zwei Tabs, Änderungen in beide Richtungen, Konfliktentscheidungen, offene Formulare und unabhängige Entwürfe. Abgleich mit den Exporten und mit dem nach erneutem Laden sichtbaren Bestand. |
 | `entwuerfe.cjs` und `ausfall.cjs` | Mehrere Fassungen eines Entwurfs, Auswahl und Wiederaufnahme nach einem absichtlich beendeten Chromium-Renderer. Für WebKit wird das Schließen und Wiederöffnen des Tabs untersucht. Beitritt nach Ausfall des Hosts und Abgleich mit dem bestätigten Bestand. |
