@@ -3,3 +3,7 @@ node_modules/
 test-results/
 playwright-report/
 .env*
+gateway/data/
+*.sqlite*
+*.db*
+coverage/

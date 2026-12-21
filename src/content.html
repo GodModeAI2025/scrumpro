@@ -1,0 +1,42 @@
+<div id="wideView">
+  <nav class="rail" id="side" aria-label="Projektübersicht">
+    <button id="switcher" title="Projekte und Arbeitsbereiche" aria-haspopup="dialog"><span aria-hidden="true" class="companyIcon" id="orgLogo">S</span><span class="sr">Projekte und Arbeitsbereiche</span><span class="switchText"><b id="curOrg"></b><small id="curSpace"></small></span><i data-icon="select"></i></button>
+    <div id="deskNav" class="railGroup"></div>
+    <div class="railTitle"><span>Projekt</span><button id="plusProject" class="icon-btn" title="Projekt anlegen" aria-label="Projekt anlegen" data-icon="plus"></button></div>
+    <button id="activeProject" aria-haspopup="dialog"></button>
+    <div id="projectNav" class="railGroup"></div>
+    <div class="railTitle"><span>Zusammenarbeit</span></div>
+    <div class="railGroup" id="teamNav"></div>
+    <div class="railFoot">
+      <button id="myProfile"><span id="avatar"></span><span class="switchText"><b id="userName"></b><small id="userRole"></small></span><i data-icon="settings"></i></button>
+    </div>
+  </nav>
+  <div id="work" class="stack">
+    <header id="head" class="line">
+      <div class="stack tight">
+        <div class="row"><button id="mobileMenu" class="icon-btn filled" data-icon="menu" aria-label="Navigation öffnen"></button>
+          <div class="row crumbTrail"><button id="projectCrumb"></button><span> / </span><span id="trail"></span><span id="demoTag" class="tag" hidden>Beispiel</span></div>
+        </div><h1 id="pageTitle" tabindex="-1"></h1>
+      </div>
+      <div class="row tools">
+        <button id="globalSearch" class="icon-btn filled" aria-label="Projekt durchsuchen" title="Suchen" data-icon="search"></button>
+        <button id="assist" class="soft"><i data-icon="spark"></i> Assistenz</button>
+        <button id="share" class="quiet"><i data-icon="team"></i><span id="shareWord">Teilen</span></button>
+        <button id="actionMain" class="primary"><i data-icon="plus"></i> Neue Karte</button>
+      </div>
+    </header>
+    <div id="initial" role="status" class="notice">Lokales Projekt wird geöffnet …</div>
+    <div class="notice bad line" hidden id="offlineBanner"><span id="lostMessage"></span><button id="downloadRecovery">Sicherung laden</button></div>
+    <div id="requests" class="notice stack tight" hidden></div>
+    <div class="line" id="connectionBar" hidden><span role="status" id="netIndicator"></span><button id="manageConnection">Verbindung</button></div>
+    <div id="dismissBanner" hidden class="notice line"><span id="infoMsg"></span><div class="row"><button id="undo">Rückgängig</button><button id="dismissInfo" aria-label="Hinweis ausblenden" class="icon-btn" data-icon="close"></button></div></div>
+    <div id="subnav" class="line" hidden></div>
+    <div id="filters" class="line" hidden></div>
+    <section id="workspace" aria-labelledby="pageTitle"></section>
+    <div id="footnote" class="line small dim"><span id="saved" role="status"></span><button id="backup" class="text-btn">Sichern und importieren</button></div>
+  </div>
+</div>
+<dialog id="decisionBox" aria-labelledby="decisionTitle">
+  <div class="modal-top"><h2 id="decisionTitle"></h2><button class="x" id="dismissDecision" type="button" aria-label="Zurück" data-icon="close"></button></div>
+  <div id="decisionBody" class="modal-in stack"></div>
+</dialog>
