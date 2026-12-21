@@ -1,0 +1,142 @@
+import test from "node:test"
+import {assert,local,secret,D,uid,enroll} from "./lab.mjs"
+import {createHash} from "node:crypto"
+import {mkdtempSync,rmSync} from "node:fs"
+import {tmpdir} from "node:os"
+import {join} from "node:path"
+test("Anmeldung, Konto, Bestätigung und Widerruf in einem privaten Testprofil",async t=>{
+ const app=await local(t),h=app.client()
+ assert.equal((await h.get("status")).app,"scrumpro")
+ await h.get("session",401)
+ await h.req("signup",{email:"test@studio.example",password:"kurz"},400)
+ await h.signup("Jule")
+ const {id}=h
+ assert.ok(h.session().startsWith("sp_local="))
+ assert.equal((await h.get("session")).id,id)
+ await h.req("account/name",{name:"Maja"})
+ assert.equal((await h.get("session")).name,"Maja")
+ const expire=h.session()
+ await h.req("logout",{});h.set(expire);await h.get("session",401)
+ await h.req("login",h.data)
+ assert.equal((await h.get("session")).id,id)
+ await h.req("account/delete",h.data)
+ await h.get("session",401)
+ assert.ok((await h.req("login",h.data)).disabledUntil>Date.now())
+ await h.req("login",{...h.data,cancelRemoval:true})
+ assert.equal((await h.get("session")).id,id)
+ await h.req("forgot",{email:h.data.email})
+ await h.req("account/name",{name:"Mia"},403,{"X-Scrumpro":"0"})
+ assert.equal((await h.get("session")).name,"Maja")
+})
+test("Projekte, Rollen, abhängige Änderungen, private Hinweise, Vorlagen und Leitungswechsel",async t=>{
+ const {client}=await local(t),h=await client().signup("Host"),g=await client().signup("Gast"),r=await client().signup("Blick")
+ const {project:p,actor}=await h.project(),path="projects/"+p.id
+ await g.get(path,403);await client().get(path,403)
+ await h.req("account/delete",h.data,400)
+ const links=path+"/invitations"
+ const old=await h.req(links,{role:"editor"})
+ await h.req(links,{revoke:old.id})
+ await g.req("invitation",{key:old.link.split("=").at(-1),action:"accept"},410)
+ const rejected=await h.req(links,{role:"editor"})
+ await g.req("invitation",{key:rejected.link.split("=").at(-1),action:"decline"})
+ const b=await enroll(h,g,p.id,"editor"),v=await enroll(h,r,p.id,"viewer")
+ await g.req(links,{role:"editor"},403)
+ const op=D.insert("items",D.baseItem(p,"Offene Frage"))
+ await r.req(path+"/batch",{id:uid(),ops:[op]},403)
+ const batch={id:uid(),ops:[op]},next=(await g.req(path+"/batch",batch)).project
+ assert.equal(next.items.length,1)
+ assert.equal((await g.req(path+"/batch",batch)).project.items.length,1)
+ const card=next.items[0]
+ await g.batch(p.id,D.change("items",card,{title:"Antwort gefunden"}))
+ await h.batch(p.id,D.change("items",card,{points:8}))
+ const result=await h.get(path)
+ assert.equal(result.project.items[0].title,"Antwort gefunden")
+ assert.equal(result.project.items[0].points,8)
+ const conflict=await g.req(path+"/batch",{id:uid(),ops:[D.change("items",card,{title:"Anderer Name"})]},409)
+ assert.ok(conflict.conflict)
+ const rem=path+"/reminders",at=Date.now()+3600e3
+ await g.req(rem,{item:card.id,at,note:"Persönlich"})
+ assert.deepEqual(await g.get(rem),[{item:card.id,at,note:"Persönlich"}])
+ assert.deepEqual(await h.get(rem),[])
+ assert.ok(!JSON.stringify(await r.get(path)).includes("Persönlich"))
+ await h.batch(p.id,D.change("meta",p.meta,{template:true}))
+ const temp=await g.req(path+"/template",{title:"Neues Board",code:"NEW"})
+ assert.notEqual(temp.project.id,p.id);assert.equal(temp.project.members.length,1)
+ const archive=await h.get(path+"/archive");assert.ok(archive.length>=5)
+ const restored=await h.req(path+"/archive",{rev:archive[0].rev})
+ assert.notEqual(restored.project.id,p.id)
+ assert.equal(restored.project.items[0].title,"Antwort gefunden")
+ await r.get(path+"/archive",403)
+ const grant=await h.req(links,{role:"admin"})
+ await h.req(path+"/owner",{actor:b})
+ const final=await g.get(path)
+ const personal=async c=>(await c.get("organizations")).orgs.find(o=>o.personal).spaces.flatMap(s=>s.projects.map(p=>p.id))
+ assert.ok((await personal(g)).includes(p.id));assert.ok(!(await personal(h)).includes(p.id))
+ assert.equal(final.project.members.find(x=>x.id===actor).role,"admin")
+ assert.equal(final.project.members.find(x=>x.id===b).role,"owner")
+ await r.req("invitation",{key:grant.link.split("=").at(-1),action:"accept"},410)
+ await h.req(path+"/owner",{actor:v},403)
+ await g.batch(p.id,D.change("members",final.project.members.find(x=>x.id===v),{archived:true}))
+ await r.get(path,403)
+})
+test("SQLite nach Prozesswechsel mit Anhang, Sitzung und Tagesverlauf",async()=>{
+ const folder=mkdtempSync(join(tmpdir(),"scrumpro-sqlite-")),env={SCRUMPRO_DB:join(folder,"projekt.db")}
+ let app
+ try{
+  app=await local(null,env)
+  const h=await app.client().signup("Dauerhaft")
+  const {project:p}=await h.project(),path="projects/"+p.id
+  const w=await h.token(p.id,"write"),client=app.client(w.value),session=h.session()
+  const a=await client.req("tools/card_add",{project:p.id,revision:p.rev,title:"Über Neustart erhalten"})
+  const body="Über zwei Starts."
+  await client.req("tools/document_attach",{project:p.id,revision:a.revision,item:"#1",title:"notiz.txt",text:body})
+  const snap=await h.get(path),f=snap.project.files[0];assert.equal(f.title,"notiz.txt")
+  await app.close();app=await local(null,env)
+  const h2=app.client();h2.set(session)
+  assert.deepEqual(await h2.get(path),snap)
+  assert.equal((await h2.get(path+"/files/"+f.digest)).toString(),body)
+  const copy=await app.client(w.value).req("tools/document_content",{project:p.id,file:f.id})
+  assert.equal(Buffer.from(copy.content,"base64").toString(),body)
+  await h2.req("tokens",{revoke:w.h})
+  await app.client(w.value).get("tools",401)
+ }finally{if(app)await app.close();rmSync(folder,{recursive:true,force:true})}
+})
+test("Autorisierung eines registrierten MCP-Clients mit PKCE, Projektwahl und Widerruf",async t=>{
+ const client_id="atelier",redirect_uri="https://studio.example/return"
+ const {client,origin}=await local(t,{MCP_CLIENTS:JSON.stringify({[client_id]:{name:"Werkstatt",redirects:[redirect_uri]}})})
+ const h=await client().signup("Konto"),all=[]
+ for(let i=0;i<3;i++)all.push((await h.project("Projekt "+i,"P"+i)).project.id)
+ const c=client(),resource=origin+"/mcp"
+ assert.equal((await c.get("/.well-known/oauth-protected-resource/mcp")).resource,resource)
+ assert.equal((await c.get("/.well-known/oauth-authorization-server")).issuer,origin)
+ await c.get("/mcp",401)
+ const ver=secret()+secret(),state=secret(),code_challenge=createHash("sha256").update(ver).digest("base64url")
+ const parameters={response_type:"code",code_challenge,code_challenge_method:"S256",state,client_id,redirect_uri,resource,scope:"write"}
+ const begin=async()=>new URLSearchParams((await c.get("/oauth/authorize?"+new URLSearchParams(parameters),303)).hash.slice(1)).get("zugriff")
+ const first=await begin()
+ assert.equal(new URL((await h.req("consent",{request:first,decision:"deny"})).redirect).searchParams.get("error"),"access_denied")
+ const request=await begin(),pre=await h.req("consent",{request})
+ assert.equal(pre.projects.length,3);assert.equal(pre.client,client_id)
+ const result=await h.req("consent",{request,decision:"allow",projects:all.slice(0,2)})
+ const q=new URL(result.redirect).searchParams
+ assert.equal(q.get("state"),state)
+ const input=new URLSearchParams({client_id,redirect_uri,grant_type:"authorization_code",code:q.get("code"),resource,code_verifier:ver})
+ const access=await c.req("/oauth/token",input)
+ assert.equal(access.expires_in,3600)
+ await c.req("/oauth/token",input,400)
+ const agent=client(access.access_token)
+ await agent.get("tools",403)
+ const welcome=await agent.rpc("initialize",{protocolVersion:"2025-06-18",capabilities:{},clientInfo:{name:"QA",version:"1"}})
+ assert.equal(welcome.serverInfo.name,"scrumpro")
+ const tools=(await agent.rpc("tools/list",{})).tools;assert.ok(tools.some(t=>t.name==="card_add"))
+ const call=(name,args)=>agent.rpc("tools/call",{name,arguments:args})
+ const parse=r=>JSON.parse(r.content[0].text)
+ assert.deepEqual(parse(await call("project_list",{})).map(x=>x.id).sort(),all.slice(0,2).sort())
+ assert.equal((await call("project_info",{project:all[2]})).isError,true)
+ const w=await call("card_add",{project:all[0],revision:1,title:"Im Team besprechen"})
+ assert.equal(parse(w).revision,2)
+ const x=await call("card_context",{project:all[0],item:"#1"})
+ assert.equal(parse(x).item.title,"Im Team besprechen")
+ await c.req("/oauth/revoke",new URLSearchParams({client_id,token:access.access_token}))
+ await agent.rpc("tools/list",{},401)
+})

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: data:; style-src 'unsafe-inline'; font-src blob: data:; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src wss: https://*:*/ping @@{extra}; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://drive.google.com https://docs.google.com https://www.dropbox.com https://*.dropboxusercontent.com">
+  <meta name="description" content="@@{description}">
+  <meta property="og:title" content="@@{title}">
+  <meta property="og:url" content="https://godmodeai2025.github.io/@@{slug}/">
+  <meta property="og:description" content="@@{description}">
+  <meta property="og:image" content="https://godmodeai2025.github.io/@@{slug}/vorschau.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="@@{color}">
+  <title>@@{title} · @@{headline}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,@@{icon}">
+  <style>
+@@{css}
+  </style>
+</head>
+<body>
+  <div id="appScroll">
+  <a class="skip" href="#content">Zum Inhalt</a>
+  <header id="bar">
+    <div class="brand">@@{mark}<span>@@{title}</span></div>
+    <div class="row" id="barActions">
+      <button type="button" class="quiet" id="helpKeys" aria-label="Befehle und Tastenkürzel">Befehle</button>
+      <button type="button" class="quiet" id="compat" aria-haspopup="dialog">Browser testen</button>
+      <button type="button" class="quiet" id="info" aria-haspopup="dialog">Hilfe</button>
+      <a class="git" href="https://github.com/GodModeAI2025/@@{slug}" target="_blank" rel="noopener noreferrer" aria-label="@@{title} auf GitHub · neuer Tab">@@{github}</a>
+    </div>
+  </header>
+  <noscript>Bitte aktiviere JavaScript in deinem Browser.</noscript>
+  <main id="content" tabindex="-1">
+@@{content}
+  </main>
+  <footer id="footer">
+    <span>@@{title} · HTML im Browser</span>
+    <nav class="row" aria-label="Informationen">
+      <button type="button" class="text-btn" data-global="privacy">Datenschutz</button>
+      <button type="button" class="text-btn" data-global="webmcp">WebMCP</button>
+      <button type="button" class="text-btn" data-global="licenses">Quellen &amp; Lizenzen</button>
+    </nav>
+  </footer>
+  </div>
+<nav id="mobileTabs" aria-label="Unterwegs">
+  <button data-go="board"><i data-icon="board"></i>Board</button>
+  <button data-go="backlog"><i data-icon="layers"></i>Backlog</button>
+  <button data-go="create" class="create"><i data-icon="plus"></i>Erstellen</button>
+  <button data-go="inbox"><i data-icon="bell"></i>Postfach</button>
+  <button data-go="more"><i data-icon="menu"></i>Mehr</button>
+</nav>
+  <dialog id="global" aria-labelledby="modalHeading">
+    <div class="modal-top">
+      <h2 tabindex="-1" id="modalHeading"></h2>
+      <button class="x" id="modalClose" type="button" aria-label="Dialog schließen">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <div class="modal-in stack" id="modalBody" role="region" aria-labelledby="modalHeading" tabindex="0"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <template id="sources"><pre tabindex="0" aria-label="Quellen und Lizenztexte">@@{text}</pre></template>
+  <script type="application/octet-stream" id="relayNotices">@@{notices}</script>
+  <script>
+@@{vendor}
+  </script>
+  <script>
+  (()=>{
+  "use strict";
+  const APP=@@{config};
+@@{app}
+  })();
+  </script>
+</body>
+</html>

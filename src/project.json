@@ -1,0 +1,31 @@
+{
+  "title": "scrumpro",
+  "slug": "scrumpro",
+  "headline": "Klar planen, gemeinsam liefern",
+  "description": "Backlog, Sprintplanung, Kanban, Aufgaben, Team und Berichte. Lokale Projekte mit optionalen Browserräumen und Schnittstellen.",
+  "color": "#0d6656",
+  "extra": "'self' blob: data: https://api.openai.com https://api.github.com https://gitlab.com https://api.bitbucket.org",
+  "prefix": "SP",
+  "modules": [
+    "wire",
+    "common",
+    "core",
+    "metrics",
+    "storage",
+    "home",
+    "board",
+    "cards",
+    "files",
+    "planning",
+    "reports",
+    "team",
+    "office",
+    "review",
+    "code",
+    "assistant",
+    "gateway",
+    "organizations",
+    "commands",
+    "app"
+  ]
+}
